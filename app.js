@@ -1,71 +1,47 @@
-// Seleccionar Elementos del DOM
-const botonesAdquirir = document.querySelectorAll('.btn-adquirir');
-const modalAdquirir = document.getElementById('modal-adquirir');
-const modalExito = document.getElementById('modal-exito');
-const formAdquirir = document.getElementById('form-adquirir');
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
 
-// Elementos de texto dentro del modal
-const textoPlan = document.getElementById('plan-seleccionado-txt');
-const inputPlanOculto = document.getElementById('input-plan');
+  // --- Entrenadores ---
+  var T = [
+    {n:'Camilo', f:'entrenador.jpg', i:'fa-apple-alt', r:'Nutrición deportiva', d:'Planes de alimentación estructurados para optimizar tu rendimiento, ganar masa muscular o reducir tu porcentaje de grasa.', s:[['Plan','Personalizado'],['Enfoque','Composición corporal'],['Meta','Rendimiento']]},
+    {n:'Santiago', f:'santiago.png', i:'fa-dumbbell', r:'Fuerza e hipertrofia', d:'Te ayuda a estructurar tus rutinas, dominar los levantamientos compuestos pesados y superar tus marcas.', s:[['Plan','Rutinas por objetivo'],['Enfoque','Básicos pesados'],['Meta','Nuevos récords']]},
+    {n:'Anthony', f:'anthony.png', i:'fa-weight-hanging', r:'Fuerza funcional y biomecánica', d:'Aprende a levantar pesado con técnica estricta, previniendo lesiones y construyendo una base muscular sólida.', s:[['Plan','Técnica y movilidad'],['Enfoque','Biomecánica'],['Meta','Sin lesiones']]}
+  ];
+  var tabs = document.querySelectorAll('#trainer-tabs li');
+  var stage = document.querySelector('.stage');
+  function showTrainer(k) {
+    var t = T[k], img = $('t-img');
+    if (!t || !img) return;
+    tabs.forEach(function (li, j) { li.classList.toggle('active', j === k); });
+    $('t-bg').textContent = t.n.toUpperCase();
+    $('t-name').textContent = t.n;
+    $('t-role').textContent = t.r;
+    $('t-desc').textContent = t.d;
+    $('t-icon').className = 'fas ' + t.i + ' photo-fallback';
+    $('t-stats').innerHTML = t.s.map(function (x) { return '<div><span>' + x[0] + '</span><strong>' + x[1] + '</strong></div>'; }).join('');
+    img.style.display = '';
+    img.src = 'img/' + t.f;
+    stage.classList.remove('swap'); void stage.offsetWidth; stage.classList.add('swap');
+  }
+  tabs.forEach(function (li) { li.addEventListener('click', function () { showTrainer(+li.dataset.i); }); });
+  showTrainer(0);
 
-// Botones para cerrar los modales
-const btnCerrarModal = document.getElementById('close-modal');
-const btnCerrarExito = document.getElementById('close-exito');
-const btnEntendido = document.getElementById('btn-entendido');
+  // --- Calculadora (Mifflin-St Jeor) ---
+  var calc = $('calc');
+  if (calc) calc.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = +$('c-peso').value, a = +$('c-alt').value, ed = +$('c-edad').value, h = $('c-sexo').value === 'h';
+    var m = Math.round((10 * p + 6.25 * a - 5 * ed + (h ? 5 : -161)) * $('c-act').value);
+    $('c-res').innerHTML = '<div><span>Definir</span><strong>' + Math.round(m * 0.85) + '</strong></div><div class="hl"><span>Mantener</span><strong>' + m + '</strong></div><div><span>Ganar músculo</span><strong>' + Math.round(m * 1.1) + '</strong></div><small>kcal por día, estimado.</small>';
+  });
 
-// 1. Abrir Modal de Formulario al hacer clic en "Adquirir" en cualquier tarjeta
-botonesAdquirir.forEach(boton => {
-    boton.addEventListener('click', (e) => {
-        // Obtener qué plan se seleccionó leyendo el atributo data-plan
-        const planElegido = e.target.getAttribute('data-plan');
-        
-        // Mostrar el plan en la interfaz y guardarlo oculto para el envío
-        textoPlan.textContent = "PLAN " + planElegido.toUpperCase();
-        inputPlanOculto.value = planElegido;
-        
-        // Hacer visible el modal
-        modalAdquirir.style.display = 'flex';
-    });
-});
-
-// 2. Manejar el envío del formulario
-formAdquirir.addEventListener('submit', (e) => {
-    e.preventDefault(); // Evitar que la página recargue al enviar el formulario
-
-    // Recoger los datos que el usuario escribió
-    const nombre = document.getElementById('nombre').value;
-    const documento = document.getElementById('documento').value;
-    const plan = inputPlanOculto.value;
-
-    // --- CONFIGURACIÓN DE WHATSAPP ---
-    // Coloca aquí el número de teléfono del gimnasio
-    const numeroGimnasio = "573200000000"; 
-    
-    // Crear el mensaje formateado
-    const mensajeOriginal = `Hola equipo de IronMan Gym! 💪\n\nQuiero registrarme.\n*Mi nombre:* ${nombre}\n*Documento:* ${documento}\n*Plan elegido:* ${plan}\n\nMe acercaré a la sede para finalizar el pago.`;
-    
-    // Codificar el texto para que los espacios y saltos de línea funcionen en la URL
-    const mensajeCodificado = encodeURIComponent(mensajeOriginal);
-    const linkWhatsapp = `https://wa.me/${numeroGimnasio}?text=${mensajeCodificado}`;
-
-    // Cambiar la vista: Ocultar formulario, mostrar éxito
-    modalAdquirir.style.display = 'none';
-    modalExito.style.display = 'flex';
-
-    // Abrir la API de WhatsApp en una pestaña nueva
-    window.open(linkWhatsapp, '_blank');
-    
-    // Limpiar los campos del formulario para el siguiente uso
-    formAdquirir.reset();
-});
-
-// 3. Funciones para cerrar las ventanas (Modales)
-btnCerrarModal.addEventListener('click', () => modalAdquirir.style.display = 'none');
-btnCerrarExito.addEventListener('click', () => modalExito.style.display = 'none');
-btnEntendido.addEventListener('click', () => modalExito.style.display = 'none');
-
-// Cerrar el modal si el usuario hace clic afuera de la ventana de contenido
-window.addEventListener('click', (evento) => {
-    if (evento.target === modalAdquirir) modalAdquirir.style.display = 'none';
-    if (evento.target === modalExito) modalExito.style.display = 'none';
-});
+  // --- Animación al hacer scroll (si algo falla, todo queda visible) ---
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('js');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+    }, { threshold: 0.1 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+})();
