@@ -183,14 +183,14 @@ section{padding:110px 6vw}
   .hero-stats{margin-top:50px}
 }
 
-/* Franjas diagonales (estilo flyer) */
+/* Franjas diagonales */
 .hero:before{content:'';position:absolute;top:0;left:-6vw;width:34vw;max-width:420px;height:14px;background:var(--neon);transform:skewX(-35deg) translateX(-30px);box-shadow:0 22px 0 -4px rgba(57,255,20,.45),0 44px 0 -8px rgba(57,255,20,.2)}
 .hero h1{font-style:italic}
 
 /* Correcciones de interacción */
 .trainer-tabs,.trainer-info{position:relative;z-index:3}
 
-/* Imágenes de fondo (cámbialas por fotos de tu gimnasio en img/) */
+/* Imágenes de fondo */
 :root{
   --img-about:url('https://images.unsplash.com/photo-1571902943202-507ec2618e8f?q=80&w=1470&auto=format&fit=crop');
   --img-programs:url('https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1470&auto=format&fit=crop');
@@ -212,7 +212,7 @@ section{padding:110px 6vw}
 .faq-list summary{cursor:pointer;list-style:none;padding:20px 0;font-weight:700;display:flex;justify-content:space-between;gap:16px}
 .faq-list summary::-webkit-details-marker{display:none}
 .faq-list summary:after{content:'+';color:var(--neon);font-size:1.5rem;line-height:1}
-.faq-list details[open] summary:after{content:'−'}
+.faq-list details[open] summary:after{content:'-'}
 .faq-list details p{color:#bbb;padding-bottom:20px}
 
 /* WhatsApp flotante */
